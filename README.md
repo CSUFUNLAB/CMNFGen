@@ -1,7 +1,9 @@
 ## 1. Environment Setup
 
 nvidia-smi
+
 conda env create -f Environment.yml
+
 conda activate $name$
 
 ## 2. Preparing Models and Data
