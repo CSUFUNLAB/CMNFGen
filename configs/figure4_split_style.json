@@ -1,0 +1,192 @@
+{
+  "font": {
+    "family": "DejaVu Sans",
+    "weight": "normal",
+    "labels": 18,
+    "ticks": 16,
+    "legend": 16
+  },
+  "dpi": 300,
+  "line_width": 2.0,
+  "markersize": 7.5,
+  "markeredgewidth": 1.8,
+  "band_alpha": 0.22,
+  "panels": [
+    {
+      "mode": "ts",
+      "stem": "modality_masking_ts",
+      "curves": [
+        {
+          "modality": "all",
+          "mask_ratio": 0.0,
+          "label": "w/o Masked",
+          "color": "#E63946",
+          "marker": "o",
+          "filled": true
+        },
+        {
+          "modality": "ts",
+          "mask_ratio": 0.05,
+          "label": "5% Masked",
+          "color": "#792BBE",
+          "marker": "X",
+          "filled": true
+        },
+        {
+          "modality": "ts",
+          "mask_ratio": 0.1,
+          "label": "10% Masked",
+          "color": "#1F78B4",
+          "marker": "o",
+          "filled": false
+        },
+        {
+          "modality": "ts",
+          "mask_ratio": 0.15,
+          "label": "15% Masked",
+          "color": "#D3A017",
+          "marker": "^",
+          "filled": false
+        },
+        {
+          "modality": "ts",
+          "mask_ratio": 0.2,
+          "label": "20% Masked",
+          "color": "#79C796",
+          "marker": "d",
+          "filled": false
+        }
+      ]
+    },
+    {
+      "mode": "txt",
+      "stem": "modality_masking_text",
+      "curves": [
+        {
+          "modality": "all",
+          "mask_ratio": 0.0,
+          "label": "w/o Masked",
+          "color": "#E63946",
+          "marker": "o",
+          "filled": true
+        },
+        {
+          "modality": "txt",
+          "mask_ratio": 0.05,
+          "label": "5% Masked",
+          "color": "#792BBE",
+          "marker": "X",
+          "filled": true
+        },
+        {
+          "modality": "txt",
+          "mask_ratio": 0.1,
+          "label": "10% Masked",
+          "color": "#1F78B4",
+          "marker": "o",
+          "filled": false
+        },
+        {
+          "modality": "txt",
+          "mask_ratio": 0.15,
+          "label": "15% Masked",
+          "color": "#D3A017",
+          "marker": "^",
+          "filled": false
+        },
+        {
+          "modality": "txt",
+          "mask_ratio": 0.2,
+          "label": "20% Masked",
+          "color": "#79C796",
+          "marker": "d",
+          "filled": false
+        }
+      ]
+    },
+    {
+      "mode": "log",
+      "stem": "modality_masking_log",
+      "curves": [
+        {
+          "modality": "all",
+          "mask_ratio": 0.0,
+          "label": "w/o Masked",
+          "color": "#E63946",
+          "marker": "o",
+          "filled": true
+        },
+        {
+          "modality": "log",
+          "mask_ratio": 0.05,
+          "label": "5% Masked",
+          "color": "#792BBE",
+          "marker": "X",
+          "filled": true
+        },
+        {
+          "modality": "log",
+          "mask_ratio": 0.1,
+          "label": "10% Masked",
+          "color": "#1F78B4",
+          "marker": "o",
+          "filled": false
+        },
+        {
+          "modality": "log",
+          "mask_ratio": 0.15,
+          "label": "15% Masked",
+          "color": "#D3A017",
+          "marker": "^",
+          "filled": false
+        },
+        {
+          "modality": "log",
+          "mask_ratio": 0.2,
+          "label": "20% Masked",
+          "color": "#79C796",
+          "marker": "d",
+          "filled": false
+        }
+      ]
+    },
+    {
+      "mode": "all",
+      "stem": "modality_masking_all",
+      "curves": [
+        {
+          "modality": "all",
+          "mask_ratio": 0.0,
+          "label": "All Modalities",
+          "color": "#E63946",
+          "marker": "o",
+          "filled": true
+        },
+        {
+          "modality": "log",
+          "mask_ratio": 1.0,
+          "label": "w/o Log",
+          "color": "#D3A017",
+          "marker": "X",
+          "filled": true
+        },
+        {
+          "modality": "txt",
+          "mask_ratio": 1.0,
+          "label": "w/o Text",
+          "color": "#792BBE",
+          "marker": "o",
+          "filled": false
+        },
+        {
+          "modality": "ts",
+          "mask_ratio": 1.0,
+          "label": "w/o TS",
+          "color": "#1F78B4",
+          "marker": "^",
+          "filled": false
+        }
+      ]
+    }
+  ]
+}

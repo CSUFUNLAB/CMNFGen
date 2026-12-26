@@ -1,0 +1,42 @@
+# Verified: RTX 4090 48 GB (Ada, sm_89), Linux x86_64, NVIDIA driver 595.71.05.
+# Also supports the previous RTX PRO 6000 Blackwell (sm_120).
+# Create: conda env create -f Environment.yml
+# Activate: conda activate YX
+name: YX
+channels:
+  - defaults
+  - nodefaults
+dependencies:
+  - python=3.12.3
+  - pip>=24
+  - setuptools
+  - wheel
+  - pip:
+      # Keep the verified CUDA 12.8 builds; CUDA libraries and Triton follow torch.
+      # A newer NVIDIA driver is compatible; no separate CUDA toolkit is needed.
+      - --index-url https://pypi.org/simple
+      - --extra-index-url https://download.pytorch.org/whl/cu128
+      - torch==2.8.0+cu128
+      - torchvision==0.23.0+cu128
+
+      # Qwen2.5 and LoRA: versions verified with the existing project code.
+      - transformers==4.46.3
+      - tokenizers==0.20.3
+      - peft==0.13.2
+      - accelerate==0.26.1
+      - huggingface-hub==0.36.0
+      - safetensors==0.6.2
+
+      # Python 3.12 / NumPy 2 compatible data and evaluation packages.
+      - numpy==2.3.2
+      - pandas==2.3.2
+      - scipy==1.16.1
+      - scikit-learn==1.7.1
+      - matplotlib==3.10.5
+      - seaborn==0.13.2
+      - tqdm==4.66.2
+      - dtaidistance==2.3.13
+
+      # Repository tests and notebook kernel.
+      - pytest==8.4.2
+      - ipykernel==6.29.5

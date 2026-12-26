@@ -1,0 +1,141 @@
+import argparse
+
+
+class Training_args(argparse.Namespace):
+    data_dir = ""
+    schedule_sampler = "batch"
+    lr = 3e-5
+    weight_decay = 0.01
+    max_steps = 12000            # Halved to cut training memory pressure (was 12000); metrics still converge
+    save_cycle = 3000           # every 3000 steps
+    log_interval = 500          # every N optimizer steps
+    microbatch = -1
+    sample_batch_size = 8       # Reduced from 16 to ease Qwen-3B inference memory
+    mmd_alpha = 0.005
+    save_dir = "./OUTPUT/network_prefusion_33/"
+    auto_resume = True
+
+
+class Model_args(argparse.Namespace):
+    hidden_size = 256
+    num_heads = 4
+    n_encoder = 1
+    n_decoder = 3
+    feature_last = True
+    mlp_ratio = 4.0
+    input_shape = (32, 3)
+    text_diffusion_steps = 32
+    log_diffusion_steps = 32
+    text_num_layers = 8
+    log_num_layers = 8
+    text_num_candidates = 4
+    log_num_candidates = 4
+    bridge_num_layers = 4
+    bridge_tokens = 4
+
+
+class Diffusion_args(argparse.Namespace):
+    predict_xstart = True
+    diffusion_steps = 50
+    noise_schedule = "cosine"
+    loss = "MSE_MMD"
+    rescale_timesteps = False
+    # ⭐ 优化1: DDIM 加速采样配置
+    # use_ddim=True 时，用 ddim_steps 替代完整的 diffusion_steps
+    # 推荐值：10-20 步可达到与 50 步 DDPM 相近的质量，速度提升 2.5-5x
+    use_ddim = True
+    ddim_steps = 10  # 可选值: 10 (最快) / 15 (平衡) / 20 (更高质量)
+
+
+class DataLoader_args(argparse.Namespace):
+    batch_size = 8              # 32GB GPU OOM at 24 → drop to 8 with grad ckpt (≈ 3x mem reduction)
+    shuffle = True
+    num_workers = 8             # CPU prefetch
+    drop_last = True
+    pin_memory = True
+
+
+class Data_args(argparse.Namespace):
+    name = "network_prefusion"
+    proportion = 0.8
+    data_root = "/root/autodl-tmp/padqwen_unified_heads/dataset/data"
+    # 0 means no limit; >0 means only read the first N source files (sorted order).
+    max_files = 20
+    window = 32
+    save2npy = True
+    preprocess_disk_cache = True
+    neg_one_to_one = False
+    seed = 123
+    period = "train"
+    split_mode = "chronological"
+    # Strict reproducible resume:
+    # - lock source file manifest
+    # - lock text/log vocab tokens
+    # - enforce fingerprint match before checkpoint resume
+    strict_resume_lock = False
+    auto_adjust_dim = True
+    dim = 3
+    # Set to False to skip multimodal fusion (text+log gating) and use raw normalized windows instead.
+    use_multimodal_fusion = True
+    max_text_len = 64
+    max_log_len = 96
+    text_vocab_min_freq = 1
+    log_vocab_min_freq = 1
+
+    # Local Qwen switch for post-fusion multimodal generation.
+    use_qwen = True
+    qwen_model_path = "/root/autodl-tmp/padqwen_unified_heads/Qwen2.5-3B-Instruct"
+    qwen_device = "cuda"
+    qwen_max_new_tokens = 256
+    qwen_bank_size = 256        # 增大 bank 覆盖更多样本，减少 eval 时随机采样影响
+    qwen_condition_batch_size = 8    # 32GB GPU OOM at 16 → drop to 8 with grad ckpt
+    cache_condition_banks = True
+    unload_qwen_before_eval = True
+    # Qwen online supervision during diffusion generation: best-of-K triplet selection.
+    qwen_online_supervision = False
+    qwen_online_num_candidates = 2
+    qwen_parallel_bestofk = True
+    qwen_parallel_candidate_chunk = 2
+
+    # Unified Qwen: use BridgeAlignedQwenUnified (Qwen backbone + LoRA + three decoders).
+    # When enabled, Qwen participates in training with LoRA, and three decoders
+    # (TS diffusion / text / log) generate from Qwen's fused hidden states.
+    use_unified_qwen = True
+    unified_qwen_lora_rank = 16
+    unified_qwen_lora_alpha = 32
+    unified_qwen_lora_target_modules = [
+        "q_proj", "k_proj", "v_proj", "o_proj",
+        "gate_proj", "up_proj", "down_proj",
+    ]
+    unified_qwen_ts_diffusion_steps = 50
+    unified_qwen_decoder_layers = 2
+    unified_qwen_w_ts = 1.0
+    unified_qwen_w_text = 1.0
+    unified_qwen_w_log = 1.0
+    unified_qwen_w_fault = 1.0
+
+    # TarDiff-style shared fault latent z controls fault text/log/time-series generation.
+    use_tardiff_fault = True
+    cache_fault_banks = True
+    fault_latent_dim = 16
+    fault_tardiff_steps = 12
+    fault_guidance_scale = 0.35
+    fault_novelty_weight = 0.40
+    fault_bank_size = 256       # 增大 bank 覆盖更多样本，故障多样性提升
+
+    # Trainable TarDiff-style guidance scorer for sampling-time gradient guidance.
+    use_tardiff_guidance = True
+    tardiff_guide_steps = 100
+    tardiff_guide_batch_size = 8    # Reduced from 64 to avoid OOM during trainable guidance scorer training
+    tardiff_guide_lr = 5e-4
+    tardiff_guide_weight_decay = 1e-4
+    tardiff_guide_hidden = 128
+    tardiff_guide_scale = 0.8
+    tardiff_guide_type_weight = 1.0
+    tardiff_guide_cont_weight = 1.0
+    tardiff_guide_novelty_weight = 0.35
+    tardiff_guide_grad_clip = 1.0
+    tardiff_guide_history_max = 4096
+
+    # Chunked EDLM generation for z->text/log to avoid OOM.
+    edlm_generation_chunk_size = 16

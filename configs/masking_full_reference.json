@@ -1,0 +1,9 @@
+{
+  "variant": "full",
+  "step": 5100,
+  "seed": 123,
+  "samples": 1564,
+  "sampling_repeats": 3,
+  "physical_projection": "legacy_rate_first_v1",
+  "score_sha256": "90a63b1798831095b3d3118109175c648157f03c1d21557c4c32b15bf94cefb6"
+}
